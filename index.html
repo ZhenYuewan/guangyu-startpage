@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光隅 · 起始页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f0f4fa 0%, #e0e9f2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2vh 2vw;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1600px;
+            height: 96vh;
+            max-height: 900px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 48px;
+            box-shadow: 0 30px 60px -20px rgba(0, 20, 40, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+            padding: 2.5vh 2.5vw;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 横向两栏布局 - 高度自适应 */
+        .horizontal-layout {
+            display: flex;
+            gap: 2vw;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* 左侧主区域 */
+        .left-main {
+            flex: 2.2;
+            display: flex;
+            flex-direction: column;
+            gap: 2vh;
+            min-width: 0;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* 右侧面板 - 重新分配比例避免重叠 */
+        .right-panel {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+            gap: 2vh;
+            min-width: 280px;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* 通用卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 36px;
+            padding: 2.5vh 2vw;
+            box-shadow: 0 8px 22px rgba(0, 15, 30, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            transition: transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* 左侧搜索卡片 */
+        .search-card {
+            flex: 0 0 auto;
+        }
+
+        /* 左侧常用网站卡片 */
+        .bookmarks-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .bookmarks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5vh;
+            flex-shrink: 0;
+        }
+        .bookmarks-header h2 {
+            font-size: clamp(1.1rem, 2.2vh, 1.4rem);
+            font-weight: 480;
+            color: #1d2b3f;
+        }
+        .add-btn {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(130, 155, 185, 0.4);
+            color: #3d5a7a;
+            font-size: clamp(1.2rem, 2.5vh, 1.6rem);
+            width: clamp(36px, 5vh, 48px);
+            height: clamp(36px, 5vh, 48px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* 网格容器 */
+        .bookmark-grid-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-top: 0.5vh;
+            min-height: 0;
+        }
+
+        .bookmark-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(10px, 1.5vh, 18px);
+            padding-bottom: 0.5vh;
+        }
+
+        .bookmark-item {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            padding: 1.5vh 0.5vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #1d3147;
+            border: 1px solid rgba(255,255,255,0.9);
+            transition: all 0.2s;
+            position: relative;
+        }
+        .bookmark-item:hover {
+            background: white;
+            border-color: #c9ddf5;
+            transform: translateY(-4px);
+        }
+        .bookmark-icon {
+            font-size: clamp(1.8rem, 4vh, 2.4rem);
+            margin-bottom: 0.8vh;
+        }
+        .bookmark-title {
+            font-size: clamp(0.7rem, 1.5vh, 0.9rem);
+            font-weight: 500;
+            max-width: 80px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 操作按钮 */
+        .bookmark-actions {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .bookmark-item:hover .bookmark-actions {
+            opacity: 1;
+        }
+        .edit-bookmark, .delete-bookmark {
+            background: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            border: 1px solid #dae3f0;
+            color: #5f7d9c;
+        }
+
+        /* 搜索区域 */
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5vw;
+            margin-bottom: 1.5vh;
+        }
+        .search-header h2 {
+            font-size: clamp(1.1rem, 2.2vh, 1.4rem);
+            font-weight: 480;
+            color: #1d2b3f;
+        }
+        .search-bar {
+            background: white;
+            border-radius: 60px;
+            padding: 0.8vh 1.5vw;
+            display: flex;
+            align-items: center;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .search-bar input {
+            border: none;
+            background: transparent;
+            padding: 0.8vh 0.5vw;
+            font-size: clamp(0.9rem, 1.8vh, 1.1rem);
+            width: 100%;
+            outline: none;
+            color: #1e293b;
+        }
+        .search-icon {
+            color: #6682a2;
+            font-size: clamp(1.1rem, 2.2vh, 1.4rem);
+            margin-right: 0.8vw;
+        }
+        .search-btn {
+            background: transparent;
+            border: none;
+            font-size: clamp(1rem, 2vh, 1.3rem);
+            color: #6682a2;
+            cursor: pointer;
+            padding: 0.5vh 1vw;
+            border-radius: 40px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.5vh 0 1vh;
+        }
+        .history-header h3 {
+            font-size: clamp(0.85rem, 1.8vh, 1rem);
+            font-weight: 500;
+            color: #4a607a;
+        }
+        .clear-history {
+            background: none;
+            border: none;
+            color: #8fa5c0;
+            font-size: clamp(0.75rem, 1.5vh, 0.9rem);
+            cursor: pointer;
+            padding: 0.5vh 1vw;
+            border-radius: 30px;
+        }
+        .history-list {
+            list-style: none;
+            max-height: 12vh;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8vh 0.8vw;
+        }
+        .history-list li {
+            background: rgba(255,255,255,0.6);
+            border-radius: 40px;
+            padding: 0.5vh 1vw 0.5vh 1.5vw;
+            border: 1px solid rgba(255,255,255,0.8);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5vw;
+            color: #26425e;
+            font-size: clamp(0.75rem, 1.5vh, 0.9rem);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .history-list li:hover {
+            background: rgba(255,255,255,0.9);
+        }
+        .delete-history-item {
+            background: none;
+            border: none;
+            color: #aebecf;
+            font-size: clamp(0.9rem, 1.8vh, 1.1rem);
+            cursor: pointer;
+            border-radius: 50%;
+            width: 2vh;
+            height: 2vh;
+            min-width: 20px;
+            min-height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 右侧卡片 - 重新分配比例避免重叠 */
+        .time-card {
+            background: rgba(255,255,255,0.4);
+            border-radius: 36px;
+            padding: 2vh 2vw;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.6);
+            flex: 0 0 auto; /* 固定高度由内容决定 */
+        }
+        .current-time {
+            font-size: clamp(2.2rem, 6vh, 3.5rem);
+            font-weight: 280;
+            color: #14273e;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+        .current-date {
+            font-size: clamp(0.9rem, 2vh, 1.2rem);
+            color: #405e80;
+            margin-top: 0.5vh;
+        }
+
+        /* 流沙画布卡片 - 白色背景 */
+        .sand-card {
+            background: #ffffff;
+            border-radius: 36px;
+            flex: 0.8;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(230, 230, 230, 0.5);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.03), 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+        #sandCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            border-radius: 36px;
+            background: #ffffff;
+        }
+        .sand-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: clamp(0.7rem, 1.4vh, 0.9rem);
+            color: rgba(180, 160, 140, 0.5);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            letter-spacing: 2px;
+        }
+        .sand-card:hover .sand-hint {
+            opacity: 1;
+        }
+
+        /* 计时器卡片 - 放大比例，位置下移 */
+        .timer-card {
+            background: rgba(255,255,255,0.4);
+            border-radius: 36px;
+            padding: 2.2vh 2vw; /* 稍微加大内边距 */
+            flex: 1.2; /* 增大占比，占据更多空间 */
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            margin-top: auto; /* 确保在flex容器中靠下 */
+        }
+        .timer-tabs {
+            display: flex;
+            gap: 0.6vw;
+            margin-bottom: 1.2vh;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .timer-tab {
+            flex: 1;
+            background: rgba(255,255,255,0.4);
+            border: none;
+            border-radius: 40px;
+            padding: 0.8vh 0;
+            font-weight: 500;
+            color: #315277;
+            cursor: pointer;
+            font-size: clamp(0.7rem, 1.6vh, 0.9rem);
+            white-space: nowrap;
+        }
+        .timer-tab.active {
+            background: white;
+            border: 1px solid #c1d6f0;
+            color: #153457;
+        }
+        .timer-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .timer-display {
+            font-size: clamp(1.5rem, 4.5vh, 2.5rem);
+            font-weight: 270;
+            letter-spacing: 2px;
+            color: #152f48;
+            margin: 0.8vh 0 1.5vh;
+            text-align: center;
+        }
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1.2vw;
+            flex-wrap: wrap;
+        }
+        .timer-controls button {
+            background: white;
+            border: 1px solid #c4d6ed;
+            border-radius: 40px;
+            padding: 0.6vh 1.8vw;
+            font-size: clamp(0.7rem, 1.6vh, 0.85rem);
+            cursor: pointer;
+            color: #1b3e62;
+        }
+        .countdown-input {
+            display: flex;
+            justify-content: center;
+            gap: 0.8vw;
+            margin: 1.2vh 0;
+        }
+        .countdown-input input {
+            width: 5vw;
+            min-width: 50px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid #b9d0ea;
+            border-radius: 40px;
+            padding: 0.6vh 0.8vw;
+            text-align: center;
+            font-size: clamp(0.7rem, 1.6vh, 0.85rem);
+        }
+
+        /* 番茄钟专用样式 - 延续柔和风格 */
+        .pomodoro-settings {
+            display: flex;
+            justify-content: center;
+            gap: 1vw;
+            margin: 1vh 0;
+            flex-wrap: wrap;
+        }
+        .pomodoro-settings label {
+            display: flex;
+            align-items: center;
+            gap: 0.3vw;
+            color: #2f4b6e;
+            font-size: clamp(0.7rem, 1.5vh, 0.8rem);
+        }
+        .pomodoro-settings input {
+            width: 5vw;
+            min-width: 45px;
+            background: rgba(255,255,255,0.8);
+            border: 1px solid #b9d0ea;
+            border-radius: 40px;
+            padding: 0.5vh 0.8vw;
+            text-align: center;
+            font-size: clamp(0.7rem, 1.5vh, 0.8rem);
+        }
+        .phase-indicator {
+            text-align: center;
+            font-size: clamp(0.7rem, 1.5vh, 0.8rem);
+            color: #597b9b;
+            margin: 0.5vh 0;
+        }
+
+        /* 弹窗样式 */
+        .add-popup {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 40px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid white;
+            box-shadow: 0 20px 40px -20px rgba(0,0,0,0.2);
+            max-height: 460px;
+            overflow-y: auto;
+            position: relative;
+            z-index: 100;
+        }
+        .popup-row {
+            margin-bottom: 16px;
+        }
+        .popup-row label {
+            display: block;
+            font-size: 0.9rem;
+            color: #38506b;
+            margin-bottom: 6px;
+        }
+        .popup-row input {
+            width: 100%;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid #d0deef;
+            border-radius: 40px;
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 6px 2px;
+        }
+        .icon-option {
+            aspect-ratio: 1/1;
+            background: rgba(245,248,252,0.8);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .icon-option.selected {
+            border-color: #6682a2;
+            background: white;
+        }
+        .popup-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .popup-actions button {
+            background: white;
+            border: 1px solid #cbd8ea;
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .hidden { display: none; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(200,220,240,0.2); }
+        ::-webkit-scrollbar-thumb { background: #b5ccde; border-radius: 8px; }
+
+        /* 窄屏适配 */
+        @media (max-aspect-ratio: 1/1) {
+            .horizontal-layout {
+                flex-direction: column;
+            }
+            .right-panel {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .time-card, .sand-card, .timer-card {
+                flex: 1 1 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="horizontal-layout">
+        <!-- 左侧区域 (保持不变) -->
+        <div class="left-main">
+            <!-- 搜索卡片 -->
+            <div class="card search-card">
+                <div class="search-header"><h2>🔍 搜索</h2></div>
+                <div class="search-bar">
+                    <span class="search-icon">🌐</span>
+                    <input type="text" id="searchInput" placeholder="搜索或输入网址..." autofocus>
+                    <button class="search-btn" id="searchBtn">⏎</button>
+                </div>
+                <div class="history-header">
+                    <h3>📋 最近搜索</h3>
+                    <button class="clear-history" id="clearHistoryBtn">清除全部</button>
+                </div>
+                <ul class="history-list" id="historyList"></ul>
+            </div>
+
+            <!-- 常用网站卡片 -->
+            <div class="card bookmarks-card">
+                <div class="bookmarks-header">
+                    <h2>⭐ 常用网站</h2>
+                    <button class="add-btn" id="showAddBookmarkBtn">+</button>
+                </div>
+
+                <!-- 图标选择弹窗 -->
+                <div id="bookmarkPopup" class="add-popup hidden">
+                    <div class="popup-row">
+                        <label>🌍 网址</label>
+                        <input type="text" id="popupUrl" placeholder="https://..." value="https://">
+                    </div>
+                    <div class="popup-row">
+                        <label>📛 名称</label>
+                        <input type="text" id="popupName" placeholder="例如：B站">
+                    </div>
+                    <div class="popup-row">
+                        <label>🎨 选择图标 (点击选中)</label>
+                        <div class="icon-grid" id="iconGrid"></div>
+                    </div>
+                    <div class="popup-actions">
+                        <button id="cancelPopup">取消</button>
+                        <button class="primary" id="saveBookmarkBtn">保存</button>
+                    </div>
+                    <input type="hidden" id="editingIndex" value="-1">
+                </div>
+
+                <div class="bookmark-grid-container" id="bookmarkGridContainer"></div>
+                <p id="emptyBookmarkMsg" style="text-align:center; color:#a6b9d0; font-size:0.9rem; margin-top:8px;"></p>
+            </div>
+        </div>
+
+        <!-- 右侧面板 - 增加了番茄钟标签页 -->
+        <div class="right-panel">
+            <!-- 时间卡片 - 保持不变 -->
+            <div class="time-card">
+                <div class="current-time" id="liveTime">--:--:--</div>
+                <div class="current-date" id="liveDate"></div>
+            </div>
+
+            <!-- 流沙画布卡片 -->
+            <div class="sand-card">
+                <canvas id="sandCanvas"></canvas>
+                <div class="sand-hint">🏜️ 悬浮鼠标，绘制流沙</div>
+            </div>
+
+            <!-- 计时器卡片 - 现在包含番茄钟 (新增第三栏) -->
+            <div class="timer-card">
+                <div class="timer-tabs">
+                    <button class="timer-tab active" id="tabStopwatch">⏱️ 正计时</button>
+                    <button class="timer-tab" id="tabCountdown">⏳ 倒计时</button>
+                    <button class="timer-tab" id="tabPomodoro">🍅 番茄钟</button> <!-- 新增番茄标签 -->
+                </div>
+                <!-- 正计时面板 -->
+                <div id="stopwatchPanel" class="timer-panel">
+                    <div class="timer-display" id="stopwatchDisplay">00:00:00</div>
+                    <div class="timer-controls">
+                        <button id="startStopwatch">开始</button>
+                        <button id="resetStopwatch">重置</button>
+                    </div>
+                </div>
+                <!-- 倒计时面板 -->
+                <div id="countdownPanel" class="timer-panel hidden">
+                    <div class="timer-display" id="countdownDisplay">00:00:00</div>
+                    <div class="countdown-input">
+                        <input type="number" id="countdownMinutes" min="0" value="5">
+                        <span style="color:#3f6185;">分钟</span>
+                    </div>
+                    <div class="timer-controls">
+                        <button id="startCountdown">开始</button>
+                        <button id="resetCountdown">重置</button>
+                    </div>
+                </div>
+                <!-- 番茄钟面板 (新增) -->
+                <div id="pomodoroPanel" class="timer-panel hidden">
+                    <div class="timer-display" id="pomodoroDisplay">25:00</div>
+                    <div class="phase-indicator" id="pomodoroPhase">🍅 工作时间</div>
+                    <div class="pomodoro-settings">
+                        <label>工作 <input type="number" id="pomodoroWork" min="1" max="120" value="25"> 分</label>
+                        <label>休息 <input type="number" id="pomodoroBreak" min="1" max="60" value="5"> 分</label>
+                    </div>
+                    <div class="timer-controls">
+                        <button id="startPomodoro">开始</button>
+                        <button id="resetPomodoro">重置</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const storage = localStorage;
+
+        // 80个图标库
+        const iconLibrary = [
+            '🌐', '📘', '📺', '🎓', '📝', '🧠', '🤖', '⚡', '💼', '📊',
+            '💬', '📱', '📧', '👥', '🗣️', '📢', '🔔', '📨', '💌', '👀',
+            '🎵', '🎬', '🎮', '🎧', '🎤', '🎨', '📷', '🎲', '🃏', '🎯',
+            '☀️', '🌙', '☁️', '⛈️', '❄️', '🌈', '🌪️', '🌲', '🌊', '🔥',
+            '🍎', '🍕', '🍔', '🥗', '☕', '🍵', '🍺', '🍷', '🍰', '🍦',
+            '⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🏊', '🚴', '🧘', '💪',
+            '💻', '🖥️', '📀', '💾', '📡', '🔧', '🔨', '🛠️', '⚙️', '🔬',
+            '✈️', '🚗', '🚆', '🚢', '🚲', '🏕️', '🏖️', '🗺️', '🧭', '🎫'
+        ];
+
+        // 历史记录
+        let historyItems = JSON.parse(storage.getItem('search_history')) || [];
+
+        // 书签数据
+        const defaultBookmarks = [
+            { name: '豆包', url: 'https://www.doubao.com/chat/', icon: '🥜' },
+            { name: 'Kimi', url: 'https://www.kimi.com/?ref=openi.cn', icon: '🌿' },
+            { name: 'DeepSeek', url: 'https://chat.deepseek.com/', icon: '🧠' },
+            { name: '小红书', url: 'https://www.xiaohongshu.com/explore', icon: '📕' },
+            { name: 'B站', url: 'https://www.bilibili.com/', icon: '📺' },
+            { name: '有道翻译', url: 'https://fanyi.youdao.com/index.html#/TextTranslate', icon: '🌐' },
+            { name: '海大Canvas', url: 'https://canvas.hainanu.edu.cn/', icon: '🎓' },
+            { name: '高考Todo', url: 'https://todo.gaokaocal.com/#/web/todo', icon: '✅' },
+            { name: 'WPS便签', url: 'https://note.wps.cn/', icon: '📝' }
+        ];
+        let bookmarkItems = JSON.parse(storage.getItem('bookmarks')) || defaultBookmarks;
+
+        // DOM 元素
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const historyListEl = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const bookmarkGridContainer = document.getElementById('bookmarkGridContainer');
+        const emptyBookmarkMsg = document.getElementById('emptyBookmarkMsg');
+        const showAddPopupBtn = document.getElementById('showAddBookmarkBtn');
+        
+        // 弹窗元素
+        const popup = document.getElementById('bookmarkPopup');
+        const popupUrl = document.getElementById('popupUrl');
+        const popupName = document.getElementById('popupName');
+        const iconGrid = document.getElementById('iconGrid');
+        const cancelPopup = document.getElementById('cancelPopup');
+        const saveBookmarkBtn = document.getElementById('saveBookmarkBtn');
+        const editingIndex = document.getElementById('editingIndex');
+
+        // 当前选中的图标
+        let selectedIcon = iconLibrary[0];
+
+        // 渲染图标库
+        function renderIconGrid() {
+            iconGrid.innerHTML = iconLibrary.map(icon => 
+                `<div class="icon-option ${icon === selectedIcon ? 'selected' : ''}" data-icon="${icon}">${icon}</div>`
+            ).join('');
+            document.querySelectorAll('.icon-option').forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    document.querySelectorAll('.icon-option').forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    selectedIcon = opt.dataset.icon;
+                });
+            });
+        }
+
+        // 重置弹窗为添加模式
+        function resetPopupForAdd() {
+            popupUrl.value = 'https://';
+            popupName.value = '';
+            selectedIcon = iconLibrary[0];
+            editingIndex.value = '-1';
+            renderIconGrid();
+        }
+
+        // 填充弹窗为编辑模式
+        function fillPopupForEdit(index) {
+            const item = bookmarkItems[index];
+            popupUrl.value = item.url;
+            popupName.value = item.name;
+            selectedIcon = item.icon || '📎';
+            editingIndex.value = index;
+            renderIconGrid();
+        }
+
+        // 搜索跳转函数
+        function searchAndRedirect(query) {
+            if (!query.trim()) return;
+            
+            const hasDot = query.includes('.');
+            const hasSpace = query.includes(' ');
+            const startsWithHttp = query.startsWith('http://') || query.startsWith('https://');
+            
+            if ((hasDot && !hasSpace) || startsWithHttp) {
+                let url = query;
+                if (!startsWithHttp) {
+                    url = 'https://' + query;
+                }
+                try {
+                    window.location.href = url;
+                } catch (e) {
+                    window.location.href = 'https://www.bing.com/search?q=' + encodeURIComponent(query);
+                }
+            } else {
+                window.location.href = 'https://www.bing.com/search?q=' + encodeURIComponent(query);
+            }
+        }
+
+        // 历史记录渲染
+        function renderHistory() {
+            if (historyItems.length === 0) {
+                historyListEl.innerHTML = '<li style="background:transparent; color:#8ba2be; cursor:default;">暂无搜索记录</li>';
+                return;
+            }
+            historyListEl.innerHTML = historyItems.map(term => `
+                <li>
+                    <span class="history-term">${escapeHtml(term)}</span>
+                    <button class="delete-history-item" data-term="${term}">✕</button>
+                </li>
+            `).join('');
+            
+            document.querySelectorAll('.history-term').forEach(span => {
+                span.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const term = span.textContent;
+                    searchAndRedirect(term);
+                });
+            });
+
+            document.querySelectorAll('.delete-history-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const term = btn.dataset.term;
+                    historyItems = historyItems.filter(t => t !== term);
+                    storage.setItem('search_history', JSON.stringify(historyItems));
+                    renderHistory();
+                });
+            });
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/[&<>"]/g, m => {
+                if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; if(m==='"') return '&quot;';
+                return m;
+            });
+        }
+
+        function addSearchTerm(term) {
+            if (!term.trim()) return;
+            historyItems = [term, ...historyItems.filter(t => t !== term)].slice(0, 20);
+            storage.setItem('search_history', JSON.stringify(historyItems));
+            renderHistory();
+        }
+
+        clearHistoryBtn.addEventListener('click', () => {
+            historyItems = [];
+            storage.setItem('search_history', JSON.stringify(historyItems));
+            renderHistory();
+        });
+
+        function performSearch() {
+            const q = searchInput.value.trim();
+            if (!q) return;
+            addSearchTerm(q);
+            searchAndRedirect(q);
+        }
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') performSearch(); });
+
+        // 渲染书签网格
+        function renderBookmarks() {
+            if (bookmarkItems.length === 0) {
+                bookmarkGridContainer.innerHTML = '';
+                emptyBookmarkMsg.textContent = '点击 "+" 添加常用网站';
+                return;
+            }
+            emptyBookmarkMsg.textContent = '';
+            bookmarkGridContainer.innerHTML = `
+                <div class="bookmark-grid">
+                    ${bookmarkItems.map((b, idx) => `
+                        <a href="${b.url}" class="bookmark-item" target="_blank" data-index="${idx}">
+                            <span class="bookmark-icon">${b.icon || '📎'}</span>
+                            <span class="bookmark-title">${b.name}</span>
+                            <div class="bookmark-actions">
+                                <button class="edit-bookmark" data-index="${idx}" title="编辑">✎</button>
+                                <button class="delete-bookmark" data-index="${idx}" title="删除">✕</button>
+                            </div>
+                        </a>
+                    `).join('')}
+                </div>
+            `;
+
+            document.querySelectorAll('.delete-bookmark').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const idx = btn.dataset.index;
+                    bookmarkItems.splice(idx, 1);
+                    storage.setItem('bookmarks', JSON.stringify(bookmarkItems));
+                    renderBookmarks();
+                });
+            });
+
+            document.querySelectorAll('.edit-bookmark').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const idx = btn.dataset.index;
+                    fillPopupForEdit(parseInt(idx));
+                    popup.classList.remove('hidden');
+                });
+            });
+        }
+
+        showAddPopupBtn.addEventListener('click', () => {
+            resetPopupForAdd();
+            popup.classList.remove('hidden');
+        });
+
+        cancelPopup.addEventListener('click', () => {
+            popup.classList.add('hidden');
+        });
+
+        saveBookmarkBtn.addEventListener('click', () => {
+            let url = popupUrl.value.trim();
+            let name = popupName.value.trim();
+            if (!url || !name) return alert('网址和名称不能为空');
+            if (!url.startsWith('http')) url = 'https://' + url;
+
+            const editIdx = parseInt(editingIndex.value);
+            
+            if (editIdx >= 0 && editIdx < bookmarkItems.length) {
+                bookmarkItems[editIdx] = { name, url, icon: selectedIcon };
+            } else {
+                bookmarkItems.push({ name, url, icon: selectedIcon });
+            }
+
+            storage.setItem('bookmarks', JSON.stringify(bookmarkItems));
+            popup.classList.add('hidden');
+            renderBookmarks();
+        });
+
+        // 时钟日历
+        const liveTime = document.getElementById('liveTime');
+        const liveDate = document.getElementById('liveDate');
+        
+        function updateClockCalendar() {
+            const now = new Date();
+            liveTime.textContent = now.toLocaleTimeString('zh-CN', { hour12: false, hour:'2-digit', minute:'2-digit', second:'2-digit' });
+            liveDate.textContent = now.toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+        }
+        setInterval(updateClockCalendar, 1000);
+
+        // ================== 计时器逻辑 ==================
+        // 原有的正计时和倒计时变量
+        let stopwatchInterval = null, stopwatchSeconds = 0;
+        let countdownInterval = null, countdownSeconds = 0;
+        // 新增番茄钟变量
+        let pomodoroInterval = null;
+        let pomodoroSeconds = 0;          // 当前阶段剩余秒数
+        let pomodoroPhase = 'work';        // 'work' 或 'break'
+        let pomodoroWorkMins = 25, pomodoroBreakMins = 5; // 默认值
+
+        const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+        const countdownDisplay = document.getElementById('countdownDisplay');
+        const pomodoroDisplay = document.getElementById('pomodoroDisplay');
+        const pomodoroPhaseEl = document.getElementById('pomodoroPhase');
+
+        const startStopwatch = document.getElementById('startStopwatch');
+        const resetStopwatch = document.getElementById('resetStopwatch');
+        const tabStopwatch = document.getElementById('tabStopwatch');
+        const tabCountdown = document.getElementById('tabCountdown');
+        const tabPomodoro = document.getElementById('tabPomodoro'); // 新增
+        const stopwatchPanel = document.getElementById('stopwatchPanel');
+        const countdownPanel = document.getElementById('countdownPanel');
+        const pomodoroPanel = document.getElementById('pomodoroPanel'); // 新增
+        const startCountdown = document.getElementById('startCountdown');
+        const resetCountdown = document.getElementById('resetCountdown');
+        const countdownMinutes = document.getElementById('countdownMinutes');
+        // 番茄钟元素
+        const pomodoroWork = document.getElementById('pomodoroWork');
+        const pomodoroBreak = document.getElementById('pomodoroBreak');
+        const startPomodoro = document.getElementById('startPomodoro');
+        const resetPomodoro = document.getElementById('resetPomodoro');
+
+        // 添加提示音函数 (使用Web Audio API产生轻柔的提示音)
+        function playNotificationSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                // 创建两个振荡器产生柔和的音效
+                const now = audioCtx.currentTime;
+                
+                // 主音
+                const osc1 = audioCtx.createOscillator();
+                osc1.type = 'sine';
+                osc1.frequency.value = 523.25; // C5
+                
+                const osc2 = audioCtx.createOscillator();
+                osc2.type = 'sine';
+                osc2.frequency.value = 659.25; // E5
+                
+                const gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 1);
+                
+                osc1.connect(gainNode);
+                osc2.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.6);
+                osc2.stop(now + 0.6);
+                
+                // 恢复音频上下文（如果被挂起）
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.log('浏览器不支持Web Audio API');
+            }
+        }
+
+        function formatTime(secs) {
+            const h = Math.floor(secs/3600);
+            const m = Math.floor((secs%3600)/60);
+            const s = secs%60;
+            return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+        // 番茄钟格式只显示 mm:ss (通常不超过99分钟)
+        function formatPomodoroTime(secs) {
+            const m = Math.floor(secs/60);
+            const s = secs%60;
+            return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        // ---- 正计时事件 ----
+        startStopwatch.addEventListener('click', ()=>{
+            if (stopwatchInterval) {
+                clearInterval(stopwatchInterval);
+                stopwatchInterval = null;
+                startStopwatch.textContent = '开始';
+            } else {
+                stopwatchInterval = setInterval(()=>{
+                    stopwatchSeconds++;
+                    stopwatchDisplay.textContent = formatTime(stopwatchSeconds);
+                },1000);
+                startStopwatch.textContent = '暂停';
+            }
+        });
+
+        resetStopwatch.addEventListener('click', ()=>{
+            if(stopwatchInterval){
+                clearInterval(stopwatchInterval);
+                stopwatchInterval=null;
+            }
+            stopwatchSeconds=0;
+            stopwatchDisplay.textContent=formatTime(0);
+            startStopwatch.textContent='开始';
+        });
+
+        // ---- 倒计时事件（添加结束提示音） ----
+        startCountdown.addEventListener('click', ()=>{
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval=null;
+                startCountdown.textContent = '开始';
+                return;
+            }
+            if (countdownSeconds <= 0) {
+                let mins = parseInt(countdownMinutes.value) || 0;
+                countdownSeconds = mins * 60;
+            }
+            if (countdownSeconds <= 0) return alert('请设置时间');
+            countdownInterval = setInterval(()=>{
+                if (countdownSeconds <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownInterval=null;
+                    startCountdown.textContent = '开始';
+                    countdownDisplay.textContent = formatTime(0);
+                    // 倒计时结束时响铃
+                    playNotificationSound();
+                    return;
+                }
+                countdownSeconds--;
+                countdownDisplay.textContent = formatTime(countdownSeconds);
+            },1000);
+            startCountdown.textContent = '暂停';
+        });
+
+        resetCountdown.addEventListener('click', ()=>{
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval=null;
+            }
+            let mins = parseInt(countdownMinutes.value) || 0;
+            countdownSeconds = mins * 60;
+            countdownDisplay.textContent = formatTime(countdownSeconds);
+            startCountdown.textContent = '开始';
+        });
+
+        // ---- 番茄钟事件（添加阶段切换提示音） ----
+        function resetPomodoroTimer() {
+            // 停止所有计时
+            if (pomodoroInterval) {
+                clearInterval(pomodoroInterval);
+                pomodoroInterval = null;
+            }
+            // 读取用户设置的值，并确保有效
+            let workVal = parseInt(pomodoroWork.value);
+            let breakVal = parseInt(pomodoroBreak.value);
+            if (isNaN(workVal) || workVal < 1) workVal = 25;
+            if (isNaN(breakVal) || breakVal < 1) breakVal = 5;
+            pomodoroWorkMins = workVal;
+            pomodoroBreakMins = breakVal;
+            
+            pomodoroPhase = 'work';
+            pomodoroSeconds = pomodoroWorkMins * 60;
+            pomodoroDisplay.textContent = formatPomodoroTime(pomodoroSeconds);
+            pomodoroPhaseEl.textContent = '🍅 工作时间';
+            startPomodoro.textContent = '开始';
+        }
+
+        function startPomodoroHandler() {
+            if (pomodoroInterval) {
+                // 正在计时 -> 暂停
+                clearInterval(pomodoroInterval);
+                pomodoroInterval = null;
+                startPomodoro.textContent = '开始';
+                return;
+            }
+            // 如果当前剩余秒数为0，重新根据工作/休息时间设置（避免重置后开始为0）
+            if (pomodoroSeconds <= 0) {
+                if (pomodoroPhase === 'work') {
+                    pomodoroSeconds = pomodoroWorkMins * 60;
+                } else {
+                    pomodoroSeconds = pomodoroBreakMins * 60;
+                }
+            }
+            if (pomodoroSeconds <= 0) return alert('请先设置时间');
+
+            pomodoroInterval = setInterval(() => {
+                if (pomodoroSeconds <= 0) {
+                    // 阶段切换时播放提示音
+                    playNotificationSound();
+                    
+                    // 阶段切换
+                    if (pomodoroPhase === 'work') {
+                        pomodoroPhase = 'break';
+                        pomodoroSeconds = pomodoroBreakMins * 60;
+                        pomodoroPhaseEl.textContent = '☕ 休息时间';
+                    } else {
+                        pomodoroPhase = 'work';
+                        pomodoroSeconds = pomodoroWorkMins * 60;
+                        pomodoroPhaseEl.textContent = '🍅 工作时间';
+                    }
+                    pomodoroDisplay.textContent = formatPomodoroTime(pomodoroSeconds);
+                } else {
+                    pomodoroSeconds--;
+                    pomodoroDisplay.textContent = formatPomodoroTime(pomodoroSeconds);
+                }
+            }, 1000);
+            startPomodoro.textContent = '暂停';
+        }
+
+        startPomodoro.addEventListener('click', startPomodoroHandler);
+        resetPomodoro.addEventListener('click', ()=>{
+            resetPomodoroTimer();
+        });
+
+        // ---- 标签切换 (更新后包含番茄钟) ----
+        tabStopwatch.addEventListener('click', ()=>{
+            tabStopwatch.classList.add('active');
+            tabCountdown.classList.remove('active');
+            tabPomodoro.classList.remove('active');
+            stopwatchPanel.classList.remove('hidden');
+            countdownPanel.classList.add('hidden');
+            pomodoroPanel.classList.add('hidden');
+            // 停止其他计时器
+            if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; startCountdown.textContent = '开始'; }
+            if (pomodoroInterval) { clearInterval(pomodoroInterval); pomodoroInterval = null; startPomodoro.textContent = '开始'; }
+            // 保持正计时原样
+        });
+
+        tabCountdown.addEventListener('click', ()=>{
+            tabCountdown.classList.add('active');
+            tabStopwatch.classList.remove('active');
+            tabPomodoro.classList.remove('active');
+            countdownPanel.classList.remove('hidden');
+            stopwatchPanel.classList.add('hidden');
+            pomodoroPanel.classList.add('hidden');
+            if (stopwatchInterval) { clearInterval(stopwatchInterval); stopwatchInterval=null; startStopwatch.textContent='开始'; }
+            if (pomodoroInterval) { clearInterval(pomodoroInterval); pomodoroInterval = null; startPomodoro.textContent = '开始'; }
+        });
+
+        tabPomodoro.addEventListener('click', ()=>{
+            tabPomodoro.classList.add('active');
+            tabStopwatch.classList.remove('active');
+            tabCountdown.classList.remove('active');
+            pomodoroPanel.classList.remove('hidden');
+            stopwatchPanel.classList.add('hidden');
+            countdownPanel.classList.add('hidden');
+            // 停止其他计时器
+            if (stopwatchInterval) { clearInterval(stopwatchInterval); stopwatchInterval=null; startStopwatch.textContent='开始'; }
+            if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; startCountdown.textContent = '开始'; }
+            // 确保显示正确（如果从未初始化则重置）
+            if (pomodoroSeconds === 0 && !pomodoroInterval) {
+                resetPomodoroTimer();
+            }
+        });
+
+        // 初始化番茄钟显示
+        resetPomodoroTimer();
+
+        // 流沙画布交互系统 (完全保留原样)
+        (function initSandCanvas() {
+            const canvas = document.getElementById('sandCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+            let mouseX = 0, mouseY = 0;
+            let lastX = 0, lastY = 0;
+            
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                width = rect.width;
+                height = rect.height;
+                canvas.width = width;
+                canvas.height = height;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            
+            class SandParticle {
+                constructor(x, y, vx, vy, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.vx = vx;
+                    this.vy = vy;
+                    this.life = 1.0;
+                    this.decay = 0.008 + Math.random() * 0.012;
+                    this.size = 2 + Math.random() * 3;
+                    this.color = color;
+                    this.friction = 0.95;
+                    this.gravity = 0.06;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+                    this.life -= this.decay;
+                    
+                    if (this.x < 0 || this.x > width) this.vx *= -0.5;
+                    if (this.y > height) {
+                        this.y = height;
+                        this.vy *= -0.3;
+                    }
+                }
+                draw(ctx) {
+                    if (this.life <= 0) return;
+                    ctx.globalAlpha = this.life * 0.7;
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.globalAlpha = this.life * 0.25;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * this.life * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            function getSandColor() {
+                const sandColors = [
+                    { h: 30, s: 35, l: 92 },
+                    { h: 32, s: 40, l: 88 },
+                    { h: 35, s: 45, l: 85 },
+                    { h: 38, s: 50, l: 82 },
+                    { h: 40, s: 48, l: 80 },
+                    { h: 42, s: 42, l: 78 },
+                    { h: 35, s: 38, l: 90 },
+                    { h: 33, s: 44, l: 86 },
+                ];
+                const base = sandColors[Math.floor(Math.random() * sandColors.length)];
+                const h = base.h + (Math.random() - 0.5) * 6;
+                const s = base.s + (Math.random() - 0.5) * 10;
+                const l = base.l + (Math.random() - 0.5) * 6;
+                return `hsl(${h}, ${s}%, ${l}%)`;
+            }
+            
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+                
+                const dx = mouseX - lastX;
+                const dy = mouseY - lastY;
+                const speed = Math.sqrt(dx * dx + dy * dy);
+                
+                const count = Math.min(Math.floor(speed / 2) + 3, 12);
+                
+                for (let i = 0; i < count; i++) {
+                    const t = Math.random();
+                    const px = lastX + dx * t + (Math.random() - 0.5) * 15;
+                    const py = lastY + dy * t + (Math.random() - 0.5) * 15;
+                    
+                    const vx = (Math.random() - 0.5) * 2 + dx * 0.08;
+                    const vy = (Math.random() - 0.5) * 2 + dy * 0.08;
+                    
+                    particles.push(new SandParticle(px, py, vx, vy, getSandColor()));
+                }
+                
+                lastX = mouseX;
+                lastY = mouseY;
+            });
+            
+            canvas.addEventListener('mouseenter', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                lastX = e.clientX - rect.left;
+                lastY = e.clientY - rect.top;
+            });
+            
+            function animate() {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                ctx.fillRect(0, 0, width, height);
+                
+                ctx.globalCompositeOperation = 'source-over';
+                
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.update();
+                    p.draw(ctx);
+                    
+                    if (p.life <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        })();
+
+        // 初始化
+        renderHistory();
+        renderBookmarks();
+        updateClockCalendar();
+        renderIconGrid();
+        selectedIcon = iconLibrary[0];
+    })();
+</script>
+</body>
+</html>
